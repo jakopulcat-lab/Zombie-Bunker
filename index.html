@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Зомби Бункер: Последний Рубеж</title><style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}body{background:#0b0f14;color:#fff;font-family:'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}body.adm{background:#291a03}
+.app{width:1080px;height:640px;background:#131922;border:2px solid #2ed573;border-radius:14px;display:grid;grid-template-columns:660px 1fr;overflow:hidden}body.adm .app{border-color:#ffae00}
+.gz{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:10px;border-right:1px solid #263244;background:#0d1219}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}.pills{display:flex;gap:4px;flex-wrap:wrap}.pill{background:#192230;border:1px solid #2f3f57;padding:4px 8px;border-radius:14px;font-weight:700;font-size:11.5px}
+.atag{display:none;background:#ff9f43;color:#000;padding:4px 9px;border-radius:14px;font-size:11.5px;font-weight:800}
+.cw{position:relative;width:635px;height:520px;border-radius:10px;overflow:hidden;border:2px solid #2ed57355;margin:auto;background:#111720}canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.ov{position:absolute;inset:0;background:rgba(11,15,20,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:10}.ov h2{font-size:23px;color:#2ed573;margin-bottom:8px}.ov p{color:#dfe6e9;font-size:13px;margin-bottom:14px;max-width:450px}
+.sbtn{background:linear-gradient(90deg,#2ed573,#1e90ff);border:none;color:#081018;padding:10px 28px;border-radius:20px;font-size:15px;font-weight:800;cursor:pointer}
+.toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#ffd32a;color:#090d16;padding:7px 16px;border-radius:18px;font-weight:800;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30}.toast.show{opacity:1}
+.sb{background:#0f141c;padding:10px;display:flex;flex-direction:column;overflow:hidden}.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ibtn{background:#1c2636;border:1px solid #354763;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}.tab{background:#17202e;border:1px solid #2b3b54;color:#dfe6e9;padding:6px 2px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;position:relative}.tab.active{background:#2ed573;color:#081018}
+.dot{display:none;position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#ffd32a;border-radius:50%}
+.pane{display:none;flex-direction:column;gap:6px;overflow-y:auto;flex:1}.pane.active{display:flex}
+.card{background:#161f2c;border:1px solid #2b3b54;border-radius:9px;padding:8px}.card.sel{border:2px solid #2ed573;background:#112e24}.card.ac{border:2px solid #ffae00;background:#2e2009}.card.lk{opacity:.55;border-style:dashed}.card.rd{border-color:#ffd32a;background:#2e280e}
+.ct{display:flex;justify-content:space-between;font-weight:700;font-size:12.5px;margin-bottom:2px}.cc{color:#ffd32a}.cd{font-size:11px;color:#b2bec3}
+.btn{width:100%;padding:7px;border-radius:7px;border:1px solid #2ed573;background:#113326;color:#fff;font-weight:700;font-size:11.5px;cursor:pointer;margin-top:5px}.btn:hover:not(:disabled){background:#2ed573;color:#081018}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.eq{background:#2ed573;color:#081018}.btn.ab{border-color:#ffae00;background:#452e09}
+.chd{font-size:11.5px;color:#2ed573;font-weight:800;margin-top:4px;padding-bottom:2px;border-bottom:1px solid #25344a}
+</style></head><body><div class="app"><div class="gz"><div class="hud"><div class="pills"><div class="pill" style="color:#ffd32a">🔩 <span id="cEl">0</span></div><div class="pill" style="color:#ff6b81">🛡️ Бункер: <span id="hEl">100/100</span></div><div class="pill" style="color:#2ed573">🌊 Волна: <span id="wEl">1</span></div><div class="pill" style="color:#70a1ff">💀 <span id="kEl">0</span></div><div class="pill" style="color:#a29bfe" id="lEl">🏚️ Окраина (x1)</div></div><div class="atag" id="aTag">👑 АДМИН БУНКЕРА</div></div>
+<div class="cw"><canvas id="cv" width="635" height="520"></canvas><div class="ov" id="ov"><h2 id="oT">🧟 ЗОМБИ БУНКЕР: ПОСЛЕДНИЙ РУБЕЖ</h2><p id="oD">Обороняйте ворота бункера от волн мутантов! Наводите прицел мышкой и стреляйте (ЛКМ / Пробел), покупайте мощные пушки, турели и открывайте новые зоны!</p><button class="sbtn" id="sBtn">НАЧАТЬ ОБОРОНУ!</button></div></div>
+<div style="text-align:center;font-size:11px;color:#a4b0be"><b>Мышь</b> — прицел | <b>ЛКМ (зажать) или Пробел</b> — огонь | <b>1-6</b> — быстрая смена оружия</div><div class="toast" id="tst"></div></div><div class="sb"><div class="sh"><span style="font-weight:800;color:#2ed573;font-size:13px">🔫 АРСЕНАЛ БУНКЕРА</span><div style="display:flex;gap:4px"><button class="ibtn" id="snBtn">🔊 Звук</button><button class="ibtn" id="rsBtn">🗑️</button></div></div>
+<div class="tabs"><button class="tab active" data-t="wpn">🔫 Оружие</button><button class="tab" data-t="loc">🗺️ Зоны</button><button class="tab" data-t="shop">🛠️ База</button><button class="tab" data-t="cat">📖 Бестиарий<span class="dot" id="cDot"></span></button><button class="tab" data-t="ach">🏆 Награды<span class="dot" id="aDot"></span></button></div>
+<div class="pane active" id="p-wpn"></div><div class="pane" id="p-loc"></div><div class="pane" id="p-shop"></div><div class="pane" id="p-cat"></div><div class="pane" id="p-ach"></div></div></div><script>
+const AC=window.AudioContext||window.webkitAudioContext;let ac=null,snd=true,tt=null,$=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('ru-RU'),SK='zombie_bunker_v1';
+function ps(t){if(!snd)return;if(!ac)ac=new AC();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.connect(g);g.connect(ac.destination);const s={sh:['sawtooth',420,90,.07,.09],sg:['square',260,60,.11,.13],ls:['sine',950,300,.09,.1],kl:['triangle',300,620,.12,.1],ht:['sawtooth',130,45,.2,.16],b:['sine',523,1046,.16,.12],d:['sine',659,1318,.28,.16],a:['sawtooth',280,1150,.45,.2]}[t];o.type=s[0];o.frequency.setValueAtTime(s[1],n);o.frequency.exponentialRampToValueAtTime(s[2],n+s[3]);g.gain.setValueAtTime(s[4],n);g.gain.exponentialRampToValueAtTime(.001,n+s[3]);o.start(n);o.stop(n+s[3])}
+function toast(x){const e=$('tst');e.textContent=x;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2500)}
+const WPNS=[
+  {id:'w0',ic:'🔫',nm:'Пистолет Защитника',c:0,dmg:14,cd:16,cnt:1,sp:13,col:'#ffd32a',snd:'sh',ds:'Надёжный табельный пистолет.'},
+  {id:'w1',ic:'💥',nm:'Боевой Дробовик',c:650,dmg:13,cd:28,cnt:5,sp:12,col:'#ff9f43',snd:'sg',ds:'Залп из 5 дробин в упор.'},
+  {id:'w2',ic:'🔥',nm:'Штурмовой Автомат',c:4800,dmg:24,cd:7,cnt:1,sp:15,col:'#00f0ff',snd:'sh',ds:'Высокая скорострельность.'},
+  {id:'w3',ic:'⚡',nm:'Плазменный Рельсотрон',c:38000,dmg:160,cd:22,cnt:1,sp:20,col:'#a29bfe',snd:'ls',ds:'Пробивает мутантов насквозь!'},
+  {id:'w4',ic:'🚀',nm:'Ракетница «Гром»',c:320000,dmg:320,cd:26,cnt:1,sp:11,col:'#ff4757',snd:'sg',ds:'Взрывает толпу по площади!'},
+  {id:'w5',ic:'☄️',nm:'Орбитальный Аннигилятор',c:2500000,dmg:950,cd:5,cnt:3,sp:22,col:'#2ed573',snd:'ls',ds:'Тройной луч чистого уничтожения!'}
+];
+const LOCS=[
+  {id:0,ic:'🏚️',nm:'Заброшенная Окраина',c:0,m:1,bg:'#111720',gd:'#1e2736',ds:'Разрушенная улица перед бункером.'},
+  {id:1,ic:'🌲',nm:'Заражённый Лес',c:3000,m:3,bg:'#0c1c16',gd:'#163026',ds:'Тёмная чаща с мутантами (x3).'},
+  {id:2,ic:'🏭',nm:'Химзавод «Титан»',c:28000,m:10,bg:'#1c180e',gd:'#2e2817',ds:'Токсичные руины (x10).'},
+  {id:3,ic:'🚇',nm:'Секретное Метро',c:260000,m:35,bg:'#141024',gd:'#231c3d',ds:'Подземные туннели (x35).'},
+  {id:4,ic:'☢️',nm:'Эпицентр Разлома',c:2400000,m:140,bg:'#260c12',gd:'#3d141d',ds:'Логово королей мутантов (x140)!'}
+];
+const ZOMBIES=[
+  {id:'z0',ic:'🧟',nm:'Ходячий Зомби',hp:22,sp:1.05,dmg:8,rw:8,boss:0,ds:'Обычный заражённый.'},
+  {id:'z1',ic:'🐕',nm:'Зомби-Гончая',hp:16,sp:2.15,dmg:6,rw:12,boss:0,ds:'Очень быстрый мутант.'},
+  {id:'z2',ic:'🧪',nm:'Кислотный Плеватель',hp:45,sp:1.1,dmg:14,rw:22,boss:0,ds:'Опасный токсичный носитель.'},
+  {id:'z3',ic:'🛡️',nm:'Бронированный Громила',hp:130,sp:.75,dmg:22,rw:45,boss:0,ds:'Тяжёлый мутант в броне.'},
+  {id:'z4',ic:'👻',nm:'Теневой Сталкер',hp:75,sp:1.75,dmg:18,rw:60,boss:0,ds:'Стремительный ночной охотник.'},
+  {id:'b0',ic:'🦍',nm:'Титан-Разрушитель',hp:650,sp:.65,dmg:40,rw:350,boss:1,ds:'Босс каждых 5 волн!'},
+  {id:'b1',ic:'🕷️',nm:'Матка Мутантов',hp:1600,sp:.75,dmg:55,rw:1100,boss:1,ds:'Огромный паукообразный босс.'},
+  {id:'b2',ic:'👹',nm:'Повелитель Бездны',hp:4200,sp:.8,dmg:80,rw:3500,boss:1,ds:'Древний владыка заражения!'}
+];
+const UPS=[
+  {id:'dmg',ic:'🎯',nm:'Бронебойные патроны',bc:140,max:20,ds:'+25% к урону всего оружия.'},
+  {id:'tur',ic:'🤖',nm:'Авто-турель на крыше',bc:300,max:10,ds:'Автоматически отстреливает врагов.'},
+  {id:'wall',ic:'🧱',nm:'Титановые ворота',bc:200,max:15,ds:'+40 к прочности бункера.'},
+  {id:'rep',ic:'🔧',nm:'Починка и авто-ремонт',bc:160,max:10,ds:'Чинит бункер и ускоряет регенерацию.'}
+];
+let cn=0,kills=0,bkills=0,maxW=1,adm=0,uw=['w0'],cw='w0',ul=[0],cl=0,dw=new Set(['w0']),dz=new Set();
+const ACH=[
+  {t:'🔫 Первая кровь',d:'Уничтожьте 30 зомби',g:30,f:()=>kills,r:250,dn:0},
+  {t:'🌊 Стойкий гарнизон',d:'Дойдите до 10-й волны',g:10,f:()=>maxW,r:2500,dn:0},
+  {t:'🦍 Убийца Титанов',d:'Победите первого Босса',g:1,f:()=>bkills,r:5000,dn:0},
+  {t:'☢️ Покоритель Эпицентра',d:'Откройте Эпицентр Разлома',g:1,f:()=>ul.includes(4)?1:0,r:1000000,dn:0},
+  {t:'📖 Главный Учёный',d:'Заполните весь Бестиарий (14/14)',g:14,f:()=>dw.size+dz.size,r:25000000,dn:0}
+];
+function disc(s,id,nm){if(!s.has(id)){s.add(id);$('cDot').style.display='block';toast(`📖 Новая запись: ${nm}!`);sv()}}
+function sv(){try{localStorage.setItem(SK,JSON.stringify({cn,kills,bkills,maxW,adm,uw,cw,ul,cl,dw:[...dw],dz:[...dz],up:UPS.map(u=>u.lvl),ac:ACH.map(a=>a.dn)}))}catch(e){}}
+function ld(){try{const d=JSON.parse(localStorage.getItem(SK)||'0');if(!d)return;cn=d.cn||0;kills=d.kills||0;bkills=d.bkills||0;maxW=d.maxW||1;adm=d.adm||0;uw=d.uw||['w0'];cw=d.cw||'w0';ul=d.ul||[0];cl=d.cl||0;dw=new Set(d.dw||['w0']);dz=new Set(d.dz||[]);if(d.up)d.up.forEach((l,i)=>UPS[i]&&(UPS[i].lvl=l));if(d.ac)d.ac.forEach((x,i)=>ACH[i]&&(ACH[i].dn=x));if(adm){$('aTag').style.display='block';document.body.classList.add('adm')}}catch(e){}}
+const curW=()=>WPNS.find(w=>w.id===cw)||WPNS[0],curL=()=>LOCS.find(l=>l.id===cl)||LOCS[0],dmgM=()=>(1+UPS[0].lvl*.25)*(adm?100:1);
+const cv=$('cv'),cx=cv.getContext('2d');
+let run=false,hp=100,mhp=100,wave=1,wLeft=0,spCd=0,fireCd=0,turCd=0,mx=320,my=260,mdown=0,spDown=0,bul=[],zoms=[],parts=[],fr=0;
+cv.onmousemove=e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*(635/r.width);my=(e.clientY-r.top)*(520/r.height)};
+cv.onmousedown=()=>mdown=1;window.onmouseup=()=>mdown=0;
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();spDown=1}
+  const n=parseInt(e.key);if(n>=1&&n<=6&&WPNS[n-1]&&(uw.includes(WPNS[n-1].id)||adm)){cw=WPNS[n-1].id;ui()}
+});
+window.addEventListener('keyup',e=>{if(e.code==='Space')spDown=0});
+function startG(){
+  run=true;mhp=100+UPS[2].lvl*40+(adm?99999:0);hp=mhp;wave=1;bul=[];zoms=[];parts=[];startWave();
+  $('ov').style.display='none';ps('b');uHud();
+}
+function startWave(){
+  if(wave>maxW)maxW=wave;
+  wLeft=6+wave*3;spCd=20;
+  if(wave%5===0){
+    const B=ZOMBIES.filter(z=>z.boss)[(Math.floor(wave/5)-1)%3];
+    const sc=1+wave*.22;
+    zoms.push({id:B.id,ic:B.ic,nm:B.nm,x:655,y:260,hp:Math.floor(B.hp*sc),mhp:Math.floor(B.hp*sc),sp:B.sp,dmg:B.dmg,rw:B.rw,boss:1,ph:0});
+    ps('ht');toast(`⚠️ БОСС ВОЛНЫ ${wave}: ${B.nm}!`);
+  }
+  uHud();
+}
+function endG(){
+  run=false;ps('ht');sv();ui();
+  $('oT').textContent='💥 БУНКЕР ПРОРВАН!';$('oD').textContent=`Вы продержались до ${wave}-й волны | Уничтожено мутантов: ${fmt(kills)}`;
+  $('sBtn').textContent='ОБОРОНЯТЬ СНОВА';$('ov').style.display='flex';
+}
+function uHud(){const L=curL();$('cEl').textContent=adm?'∞':fmt(cn);$('hEl').textContent=adm?'∞':`${Math.ceil(hp)}/${mhp}`;$('wEl').textContent=wave;$('kEl').textContent=fmt(kills);$('lEl').textContent=`${L.ic} ${L.nm} (x${L.m})`}
+function shoot(ox,oy,tx,ty,W){
+  ps(W.snd);const ang=Math.atan2(ty-oy,tx-ox);
+  for(let i=0;i<W.cnt;i++){
+    const a=ang+(i-(W.cnt-1)/2)*.11;
+    bul.push({x:ox,y:oy,vx:Math.cos(a)*W.sp,vy:Math.sin(a)*W.sp,dmg:W.dmg*dmgM(),col:W.col,pierce:W.id==='w3'||W.id==='w5',boom:W.id==='w4',hit:new Set()});
+  }
+}
+function boom(x,y,r,dmg){
+  parts.push({x,y,r:10,mr:r,life:14,col:'#ff4757'});
+  zoms.forEach(z=>{if(Math.hypot(z.x-x,z.y-y)<r)z.hp-=dmg});
+}
+function loop(){
+  fr++;const L=curL(),W=curW();
+  cx.fillStyle=L.bg;cx.fillRect(0,0,635,520);
+  cx.fillStyle=L.gd;cx.fillRect(85,0,550,520);
+  cx.fillStyle='#2f3640';cx.fillRect(0,0,85,520);
+  cx.fillStyle=adm?'#ffae00':'#2ed573';cx.fillRect(80,0,6,520);
+  cx.font='34px sans-serif';cx.textAlign='center';cx.fillText('💂',45,268);
+  if(UPS[1].lvl>0||adm)cx.fillText('🤖',45,120);
+  if(run){
+    if(UPS[3].lvl>0&&hp<mhp&&fr%60===0){hp=Math.min(mhp,hp+UPS[3].lvl*1.5);uHud()}
+    if(fireCd>0)fireCd--;
+    if((mdown||spDown)&&fireCd<=0){shoot(78,260,mx,my,W);fireCd=adm?3:W.cd}
+    if((UPS[1].lvl>0||adm)&&zoms.length>0){
+      if(turCd>0)turCd--;
+      if(turCd<=0){
+        const t=zoms.reduce((a,b)=>a.x<b.x?a:b);
+        bul.push({x:78,y:120,vx:Math.cos(Math.atan2(t.y-120,t.x-78))*16,vy:Math.sin(Math.atan2(t.y-120,t.x-78))*16,dmg:(15+UPS[1].lvl*18)*dmgM(),col:'#00f0ff',pierce:0,boom:0,hit:new Set()});
+        turCd=adm?5:Math.max(8,34-UPS[1].lvl*2);
+      }
+    }
+    if(wLeft>0){
+      spCd--;
+      if(spCd<=0){
+        wLeft--;spCd=Math.max(16,58-wave*1.5);
+        const pool=ZOMBIES.filter(z=>!z.boss&&z.id!=='z4'||wave>=4);
+        const Z=pool[Math.floor(Math.random()*Math.min(pool.length,1+Math.ceil(wave/2)))];
+        const sc=1+wave*.16;
+        zoms.push({id:Z.id,ic:Z.ic,nm:Z.nm,x:650,y:50+Math.random()*420,hp:Math.floor(Z.hp*sc),mhp:Math.floor(Z.hp*sc),sp:Z.sp+Math.min(1.2,wave*.02),dmg:Z.dmg,rw:Z.rw,boss:0,ph:Math.random()*6});
+      }
+    }else if(zoms.length===0){
+      wave++;const bns=Math.floor(50*wave*L.m*(adm?20:1));if(!adm)cn+=bns;ps('d');toast(`🌊 Волна ${wave}! Бонус: +${fmt(bns)} 🔩`);startWave();
+    }
+  }
+  for(let i=bul.length-1;i>=0;i--){
+    const b=bul[i];b.x+=b.vx;b.y+=b.vy;
+    cx.fillStyle=b.col;cx.beginPath();cx.arc(b.x,b.y,b.boom?6:4,0,Math.PI*2);cx.fill();
+    let rm=0;
+    for(let j=zoms.length-1;j>=0;j--){
+      const z=zoms[j];if(b.hit.has(z))continue;
+      if(Math.hypot(b.x-z.x,b.y-z.y)<(z.boss?32:20)){
+        b.hit.add(z);if(b.boom)boom(b.x,b.y,75,b.dmg);else z.hp-=b.dmg;
+        if(!b.pierce){rm=1;break}
+      }
+    }
+    if(rm||b.x>650||b.x<0||b.y<0||b.y>520)bul.splice(i,1);
+  }
+  for(let i=zoms.length-1;i>=0;i--){
+    const z=zoms[i];
+    if(z.hp<=0){
+      kills++;if(z.boss)bkills++;disc(dz,z.id,z.nm);
+      const rw=Math.floor(z.rw*L.m*(adm?20:1));if(!adm)cn+=rw;ps('kl');
+      parts.push({x:z.x,y:z.y,r:4,mr:28,life:10,col:'#2ed573'});
+      zoms.splice(i,1);uHud();continue;
+    }
+    if(run){
+      z.x-=z.sp;
+      if(z.id==='z4')z.y=Math.max(40,Math.min(480,z.y+Math.sin(fr*.09+z.ph)*2.4));
+    }
+    cx.font=(z.boss?'46px':'28px')+' sans-serif';cx.textAlign='center';cx.fillText(z.ic,z.x,z.y+10);
+    const bw=z.boss?68:32;
+    cx.fillStyle='rgba(0,0,0,.7)';cx.fillRect(z.x-bw/2,z.y-(z.boss?34:22),bw,5);
+    cx.fillStyle=z.boss?'#ff4757':'#2ed573';cx.fillRect(z.x-bw/2,z.y-(z.boss?34:22),bw*(z.hp/z.mhp),5);
+    if(run&&z.x<=95){
+      disc(dz,z.id,z.nm);
+      if(!adm){hp-=z.dmg;ps('ht');uHud();if(hp<=0){endG();break}}
+      zoms.splice(i,1);
+    }
+  }
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.r+=(p.mr-p.r)*.25;p.life--;
+    cx.strokeStyle=p.col;cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.stroke();
+    if(p.life<=0)parts.splice(i,1);
+  }
+  if(run){cx.strokeStyle='#2ed573';cx.lineWidth=1.5;cx.beginPath();cx.arc(mx,my,12,0,Math.PI*2);cx.stroke()}
+  requestAnimationFrame(loop);
+}
+function rWpn(){const p=$('p-wpn');p.innerHTML='';WPNS.forEach((w,idx)=>{const un=uw.includes(w.id)||adm,eq=cw===w.id,d=document.createElement('div');d.className='card'+(eq?' sel':'');d.innerHTML=`<div class="ct"><span>[${idx+1}] ${w.ic} ${w.nm}</span><span class="cc">${w.dmg*w.cnt} ур.</span></div><div class="cd">${w.ds}</div><button class="btn ${eq?'eq':''}" ${(!un&&cn<w.c)?'disabled':''}>${eq?'В РУКАХ ✅':(un?'ВЗЯТЬ':'КУПИТЬ: '+fmt(w.c)+' 🔩')}</button>`;d.querySelector('button').onclick=()=>{if(un){cw=w.id;ps('b');sv();ui()}else if(cn>=w.c){cn-=w.c;uw.push(w.id);disc(dw,w.id,w.nm);cw=w.id;ps('d');sv();ui()}};p.appendChild(d)})}
+function rLoc(){const p=$('p-loc');p.innerHTML='';LOCS.forEach(l=>{const un=ul.includes(l.id)||adm,eq=cl===l.id,d=document.createElement('div');d.className='card'+(eq?' sel':'');d.innerHTML=`<div class="ct"><span>${l.ic} ${l.nm}</span><span class="cc">x${l.m}</span></div><div class="cd">${l.ds}</div><button class="btn ${eq?'eq':''}" ${(!un&&cn<l.c)?'disabled':''}>${eq?'АКТИВНА ✅':(un?'ПЕРЕЙТИ':'ОТКРЫТЬ: '+fmt(l.c)+' 🔩')}</button>`;d.querySelector('button').onclick=()=>{if(un){cl=l.id;ps('b');sv();ui()}else if(cn>=l.c){cn-=l.c;ul.push(l.id);cl=l.id;ps('d');toast(`🗺️ Открыта зона: ${l.nm}!`);sv();ui()}};p.appendChild(d)})}
+function rShop(){const p=$('p-shop');p.innerHTML='';UPS.forEach(u=>{const mx=u.lvl>=u.max,c=Math.floor(u.bc*Math.pow(1.75,u.lvl)),d=document.createElement('div');d.className='card'+(mx?' sel':'');d.innerHTML=`<div class="ct"><span>${u.ic} ${u.nm} (${u.lvl}/${u.max})</span><span class="cc">${mx?'МАКС.':fmt(c)+' 🔩'}</span></div><div class="cd">${u.ds}</div><button class="btn ${mx?'eq':''}" ${(mx||(!adm&&cn<c))?'disabled':''}>${mx?'УЛУЧШЕНО ✅':'УЛУЧШИТЬ'}</button>`;d.querySelector('button').onclick=()=>{if(!mx&&(adm||cn>=c)){if(!adm)cn-=c;u.lvl++;if(u.id==='rep'&&run){mhp=100+UPS[2].lvl*40;hp=mhp}ps('b');sv();ui()}};p.appendChild(d)});const ad=document.createElement('div');ad.className='card ac';ad.innerHTML=`<div class="ct"><span style="color:#ffae00">👑 СТАТУС: АДМИН БУНКЕРА</span></div><div class="cd">Бесконечные детали, бессмертные ворота, урон x100, всё оружие и зоны!</div><button class="btn ab" ${(!adm&&cn<1e7)?'disabled':''}>${adm?'АКТИВЕН ✅':'КУПИТЬ ЗА 10 000 000 🔩'}</button>`;ad.querySelector('button').onclick=()=>{if(!adm&&cn>=1e7){cn-=1e7;adm=1;uw=WPNS.map(x=>x.id);ul=[0,1,2,3,4];WPNS.forEach(x=>dw.add(x.id));ps('a');$('aTag').style.display='block';document.body.classList.add('adm');sv();ui()}};p.appendChild(ad)}
+function rCat(){const p=$('p-cat'),tot=dw.size+dz.size;p.innerHTML=`<div style="font-size:12px;color:#ffd32a;font-weight:800">📖 Бестиарий и Арсенал (${tot}/14)</div><div class="chd">🔫 Оружие (${dw.size}/6)</div>`;WPNS.forEach(w=>{const ok=dw.has(w.id),d=document.createElement('div');d.className='card'+(ok?'':' lk');d.innerHTML=ok?`<div class="ct"><span>${w.ic} ${w.nm}</span><span class="cc">${w.dmg*w.cnt} ур.</span></div><div class="cd">${w.ds}</div>`:`<div class="ct"><span>❓ Неизвестно</span><span>???</span></div>`;p.appendChild(d)});p.innerHTML+=`<div class="chd">🧟 Мутанты и Боссы (${dz.size}/8)</div>`;ZOMBIES.forEach(z=>{const ok=dz.has(z.id),d=document.createElement('div');d.className='card'+(ok?'':' lk');d.innerHTML=ok?`<div class="ct"><span>${z.ic} ${z.nm}</span><span class="cc">${z.hp} HP</span></div><div class="cd">${z.ds}</div>`:`<div class="ct"><span>❓ Неизвестный мутант</span><span>???</span></div>`;p.appendChild(d)})}
+function rAch(){const p=$('p-ach');p.innerHTML='';let hr=0;ACH.forEach(a=>{const c=Math.min(a.g,a.f()),rd=c>=a.g&&!a.dn;if(rd)hr=1;const d=document.createElement('div');d.className='card'+(rd?' rd':'');d.innerHTML=`<div class="ct"><span>${a.t}</span><span class="cc">+${fmt(a.r)} 🔩</span></div><div class="cd">${a.d} (${fmt(c)}/${fmt(a.g)})</div><button class="btn ${a.dn?'eq':''}" ${!rd?'disabled':''}>${a.dn?'ПОЛУЧЕНО ✅':(rd?'ЗАБРАТЬ':'В ПРОЦЕССЕ')}</button>`;d.querySelector('button').onclick=()=>{if(rd){a.dn=1;if(!adm)cn+=a.r;ps('d');toast(`🏆 +${fmt(a.r)} 🔩!`);sv();ui()}};p.appendChild(d)});$('aDot').style.display=hr?'block':'none'}
+function ui(){uHud();rWpn();rLoc();rShop();rCat();rAch()}$('sBtn').onclick=startG;setInterval(sv,4000);document.querySelectorAll('.tab').forEach(t=>{t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));t.classList.add('active');if(t.dataset.t==='cat')$('cDot').style.display='none';$('p-'+t.dataset.t).classList.add('active');ui()}});$('snBtn').onclick=e=>{snd=!snd;e.target.textContent=snd?'🔊 Звук':'🔇 Выкл'};$('rsBtn').onclick=()=>{if(confirm('Сбросить прогресс?')){localStorage.removeItem(SK);location.reload()}};ld();ui();loop();
+</script></body></html>
